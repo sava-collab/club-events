@@ -89,8 +89,9 @@ The combination `(member_id, event_id)` must have a database `UNIQUE` constraint
 - Display an edit-member form.
 - Update a member after validation.
 - Delete a member.
-- Reject blank required fields and invalid email values.
-- Reject duplicate email addresses with a clear error.
+- Reject blank required fields with: `<Field> is required.`
+- Reject an email without "@" with: `Enter a valid email address.`
+- Reject duplicate email addresses with: `That email is already registered.`
 - If signups exist, reject deletion rather than cascading or setting foreign keys to null.
 
 ### 6.2 Events
