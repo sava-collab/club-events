@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Members - Club Events</title>
+  </head>
+  <body>
+    <main>
+      <h1>Members</h1>
+      <p><a href="{{ url_for('member_new') }}">Add a member</a></p>
+      {% if members %}
+        <ul>
+          {% for member in members %}
+            <li>
+              <a href="{{ url_for('member_detail', member_id=member.member_id) }}">
+                {{ member.name }}
+              </a>
+              — {{ member.email }} (Class year {{ member.class_year }})
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No members have been added.</p>
+      {% endif %}
+    </main>
+  </body>
+</html>

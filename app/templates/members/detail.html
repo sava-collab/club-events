@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ member.name }} - Club Events</title>
+  </head>
+  <body>
+    <main>
+      <h1>{{ member.name }}</h1>
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      <dl>
+        <dt>Email</dt>
+        <dd>{{ member.email }}</dd>
+        <dt>Class year</dt>
+        <dd>{{ member.class_year }}</dd>
+        <dt>Major</dt>
+        <dd>{{ member.major or "Not specified" }}</dd>
+      </dl>
+      <p><a href="{{ url_for('member_edit', member_id=member.member_id) }}">Edit member</a></p>
+      <form
+        method="post"
+        action="{{ url_for('member_delete', member_id=member.member_id) }}"
+      >
+        <button type="submit">Delete member</button>
+      </form>
+      <p><a href="{{ url_for('members') }}">Back to members</a></p>
+    </main>
+  </body>
+</html>
