@@ -41,8 +41,8 @@ Fields:
 - `member_id`: integer primary key, auto-increment.
 - `name`: required text.
 - `email`: required, unique text.
-- `year`: required text or enum supported by the application.
-- `major`: required text.
+- `class_year`: required 4-digit integer between 2020 and 2035.
+- `major`: optional text.
 
 All required member fields must produce clear validation errors.
 
@@ -105,6 +105,7 @@ The combination `(member_id, event_id)` must have a database `UNIQUE` constraint
 - Reject blank required fields.
 - Reject capacities that are not positive integers.
 - Reject past dates in event create and update operations.
+- Reject lowering an event's capacity below its current number of signups with: `Capacity can't be lower than the number of people already signed up.`
 - If signups exist, reject deletion.
 
 ### 6.3 Signups
@@ -129,6 +130,8 @@ The combination `(member_id, event_id)` must have a database `UNIQUE` constraint
 The event's capacity is stored only in `events.capacity`.
 
 The signup create/edit flow must count current signups for the event and compare that count with the event capacity.
+
+When editing an existing signup, the capacity count and the duplicate check must exclude the signup being edited, so re-saving a signup on a full event is not rejected.
 
 For this small officer-run scope, capacity validation may use a check-then-insert implementation. A concurrent check-insert race is acknowledged as a known limitation and does not require locking.
 
@@ -182,7 +185,7 @@ Implementation may consolidate GET and POST form handling on the same route if r
 - A small database connection/helper module.
 - Jinja templates stored in `templates/`.
 - Flask flash messages for validation feedback.
-- Bootstrap or plain CSS only if it improves usability; no frontend framework.
+- Plain HTML templates with minimal custom CSS; no Bootstrap or frontend framework.
 
 ## 10. Configuration
 
