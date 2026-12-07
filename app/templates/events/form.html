@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      {% if event.event_id %}Edit event{% else %}Add event{% endif %}
+      - Club Events
+    </title>
+  </head>
+  <body>
+    <main>
+      <h1>{% if event.event_id %}Edit event{% else %}Add event{% endif %}</h1>
+      <form
+        method="post"
+        novalidate
+        action="{% if event.event_id %}{{ url_for('event_update', event_id=event.event_id) }}{% else %}{{ url_for('event_create') }}{% endif %}"
+      >
+        <p>
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" value="{{ event.title }}" required>
+          {% if errors.get('title') %}<span role="alert">{{ errors.title }}</span>{% endif %}
+        </p>
+        <p>
+          <label for="date">Date</label>
+          <input id="date" name="date" type="date" value="{{ event.date }}" required>
+          {% if errors.get('date') %}<span role="alert">{{ errors.date }}</span>{% endif %}
+        </p>
+        <p>
+          <label for="location">Location</label>
+          <input id="location" name="location" type="text" value="{{ event.location }}" required>
+          {% if errors.get('location') %}<span role="alert">{{ errors.location }}</span>{% endif %}
+        </p>
+        <p>
+          <label for="capacity">Capacity</label>
+          <input
+            id="capacity"
+            name="capacity"
+            type="text"
+            inputmode="numeric"
+            value="{{ event.capacity }}"
+            required
+          >
+          {% if errors.get('capacity') %}
+            <span role="alert">{{ errors.capacity }}</span>
+          {% endif %}
+        </p>
+        <p>
+          <label for="description">Description (optional)</label>
+          <textarea id="description" name="description">{{ event.description or '' }}</textarea>
+        </p>
+        <button type="submit">Save event</button>
+      </form>
+      <p><a href="{{ url_for('events') }}">Cancel</a></p>
+    </main>
+  </body>
+</html>

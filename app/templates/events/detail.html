@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ event.title }} - Club Events</title>
+  </head>
+  <body>
+    <main>
+      <h1>{{ event.title }}</h1>
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      <dl>
+        <dt>Date</dt>
+        <dd>{{ event.date }}</dd>
+        <dt>Location</dt>
+        <dd>{{ event.location }}</dd>
+        <dt>Capacity</dt>
+        <dd>{{ event.capacity }}</dd>
+        <dt>Signups</dt>
+        <dd>{{ event.signup_count }}</dd>
+        <dt>Remaining capacity</dt>
+        <dd>{{ event.remaining_capacity }}</dd>
+        {% if event.description %}
+          <dt>Description</dt>
+          <dd>{{ event.description }}</dd>
+        {% endif %}
+      </dl>
+      <p><a href="{{ url_for('event_edit', event_id=event.event_id) }}">Edit event</a></p>
+      <form method="post" action="{{ url_for('event_delete', event_id=event.event_id) }}">
+        <button type="submit">Delete event</button>
+      </form>
+      <p><a href="{{ url_for('events') }}">Back to events</a></p>
+    </main>
+  </body>
+</html>
