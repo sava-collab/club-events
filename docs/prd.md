@@ -105,7 +105,7 @@ The combination `(member_id, event_id)` must have a database `UNIQUE` constraint
 - Delete an event.
 - Reject blank required fields with: `<Field> is required.`
 - Reject capacities that are not positive integers with: `Capacity must be a positive whole number.`
-- Reject past dates in event create and update with: `Event date can't be in the past.`
+- Reject past dates on event create, and on update only when the date is changed, with: `Event date can't be in the past.`
 - Reject lowering an event's capacity below its current number of signups with: `Capacity can't be lower than the number of people already signed up.`
 - If signups exist, reject deletion.
 
