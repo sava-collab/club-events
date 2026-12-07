@@ -88,7 +88,7 @@ def _is_duplicate_key_error(error):
     return bool(error.args) and error.args[0] == 1062
 
 
-def _event_from_form():
+def _event_from_form(current_event_date=None):
     event = {
         "title": request.form.get("title", "").strip(),
         "date": request.form.get("date", "").strip(),
@@ -116,7 +116,7 @@ def _event_from_form():
         else:
             if event_date.isoformat() != event["date"]:
                 errors["date"] = "Enter a valid event date."
-            elif event_date < date.today():
+            elif event_date < date.today() and event_date != current_event_date:
                 errors["date"] = "Event date can't be in the past."
 
     capacity = event["capacity"]
@@ -438,7 +438,7 @@ def register_routes(app):
         if existing_event is None:
             abort(404)
 
-        event, errors = _event_from_form()
+        event, errors = _event_from_form(existing_event["date"])
         event["event_id"] = event_id
         if errors:
             return _event_form(event, errors, 400)
