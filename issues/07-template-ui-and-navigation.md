@@ -10,7 +10,7 @@ Create a consistent plain HTML interface for the officer-facing Flask app. The U
 - [ ] Member, event, and signup list pages are readable and actionable.
 - [ ] Create and edit forms show submitted values after validation errors.
 - [ ] Validation messages and flash messages are clearly visible.
-- [ ] Delete actions require a clear confirmation step or explicit user action.
+- [ ] Delete actions are submitted as POST forms, matching the PRD routes.
 - [ ] Restricted delete errors remain visible and understandable.
 - [ ] Event details show title, date, location, capacity, current signups, and remaining capacity.
 - [ ] The interface uses plain HTML and minimal custom CSS with no frontend framework.
