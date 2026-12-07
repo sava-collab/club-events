@@ -106,6 +106,8 @@ def _event_from_form(current_event_date=None):
     ):
         if not event[field]:
             errors[field] = f"{label} is required."
+        elif field in ("title", "location") and len(event[field]) > 255:
+            errors[field] = f"{label} must be 255 characters or fewer."
 
     event_date = None
     if event["date"]:
