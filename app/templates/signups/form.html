@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      {% if signup.signup_id %}Edit signup{% else %}Add signup{% endif %}
+      - Club Events
+    </title>
+  </head>
+  <body>
+    <main>
+      <h1>{% if signup.signup_id %}Edit signup{% else %}Add signup{% endif %}</h1>
+      <form
+        method="post"
+        novalidate
+        action="{% if signup.signup_id %}{{ url_for('signup_update', signup_id=signup.signup_id) }}{% else %}{{ url_for('signup_create') }}{% endif %}"
+      >
+        <p>
+          <label for="member_id">Member</label>
+          <select id="member_id" name="member_id" required>
+            <option value="">Select a member</option>
+            {% for member in members %}
+              <option
+                value="{{ member.member_id }}"
+                {% if signup.member_id == member.member_id %}selected{% endif %}
+              >
+                {{ member.name }}
+              </option>
+            {% endfor %}
+          </select>
+          {% if errors.get('member_id') %}
+            <span role="alert">{{ errors.member_id }}</span>
+          {% endif %}
+        </p>
+        <p>
+          <label for="event_id">Event</label>
+          <select id="event_id" name="event_id" required>
+            <option value="">Select an event</option>
+            {% for event in events %}
+              <option
+                value="{{ event.event_id }}"
+                {% if signup.event_id == event.event_id %}selected{% endif %}
+              >
+                {{ event.title }} — {{ event.date }}
+                {% if event.date < today %}(past event){% endif %}
+              </option>
+            {% endfor %}
+          </select>
+          {% if errors.get('event_id') %}
+            <span role="alert">{{ errors.event_id }}</span>
+          {% endif %}
+        </p>
+        <button type="submit">Save signup</button>
+      </form>
+      <p><a href="{{ url_for('signups') }}">Cancel</a></p>
+    </main>
+  </body>
+</html>

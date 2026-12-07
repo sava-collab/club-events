@@ -163,6 +163,143 @@ def _event_signup_count(event_id):
         return cursor.fetchone()["signup_count"]
 
 
+def _signup_from_form():
+    signup = {
+        "member_id": request.form.get("member_id", "").strip(),
+        "event_id": request.form.get("event_id", "").strip(),
+    }
+    errors = {}
+
+    for field, label in (("member_id", "Member"), ("event_id", "Event")):
+        value = signup[field]
+        if not value:
+            errors[field] = f"{label} is required."
+        elif not (
+            value.isascii()
+            and value.isdigit()
+            and len(value) <= 10
+            and 0 < int(value) <= 2147483647
+        ):
+            errors[field] = f"Select a valid {label.lower()}."
+        else:
+            signup[field] = int(value)
+
+    return signup, errors
+
+
+def _get_signup(signup_id):
+    with get_db().cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT
+                s.signup_id,
+                s.member_id,
+                s.event_id,
+                m.name AS member_name,
+                e.title AS event_title,
+                e.`date` AS event_date
+            FROM signups AS s
+            JOIN members AS m ON m.member_id = s.member_id
+            JOIN events AS e ON e.event_id = s.event_id
+            WHERE s.signup_id = %s
+            """,
+            (signup_id,),
+        )
+        return cursor.fetchone()
+
+
+def _signup_exists(member_id, event_id, exclude_signup_id=None):
+    query = """
+        SELECT signup_id
+        FROM signups
+        WHERE member_id = %s AND event_id = %s
+    """
+    parameters = (member_id, event_id)
+    if exclude_signup_id is not None:
+        query += " AND signup_id <> %s"
+        parameters += (exclude_signup_id,)
+
+    with get_db().cursor() as cursor:
+        cursor.execute(query + " LIMIT 1", parameters)
+        return cursor.fetchone() is not None
+
+
+def _validate_signup(signup, existing_signup=None):
+    errors = {}
+
+    with get_db().cursor() as cursor:
+        cursor.execute(
+            "SELECT member_id FROM members WHERE member_id = %s",
+            (signup["member_id"],),
+        )
+        member_exists = cursor.fetchone() is not None
+    if not member_exists:
+        errors["member_id"] = "Select a valid member."
+
+    event = _get_event(signup["event_id"])
+    if event is None:
+        errors["event_id"] = "Select a valid event."
+
+    if errors:
+        return errors
+
+    existing_signup_id = existing_signup["signup_id"] if existing_signup else None
+    if _signup_exists(
+        signup["member_id"],
+        signup["event_id"],
+        exclude_signup_id=existing_signup_id,
+    ):
+        errors["event_id"] = "This member is already signed up for this event."
+        return errors
+
+    existing_event_id = existing_signup["event_id"] if existing_signup else None
+    if event["date"] < date.today() and event["event_id"] != existing_event_id:
+        errors["event_id"] = "This event has already passed."
+        return errors
+
+    signup_count = _event_signup_count(signup["event_id"])
+    if existing_signup_id is not None:
+        signup_count -= 1 if existing_signup["event_id"] == signup["event_id"] else 0
+
+    # This check intentionally does not lock the event; simultaneous signups can race.
+    if signup_count >= event["capacity"]:
+        errors["event_id"] = "This event is full."
+
+    return errors
+
+
+def _signup_form(signup, errors=None, status=200):
+    with get_db().cursor() as cursor:
+        cursor.execute(
+            "SELECT member_id, name FROM members ORDER BY name, member_id"
+        )
+        members = cursor.fetchall()
+        cursor.execute(
+            "SELECT event_id, title, `date` FROM events ORDER BY `date`, event_id"
+        )
+        events = cursor.fetchall()
+
+    return (
+        render_template(
+            "signups/form.html",
+            signup=signup,
+            members=members,
+            events=events,
+            errors=errors or {},
+            today=date.today(),
+        ),
+        status,
+    )
+
+
+def _signup_write_error(error):
+    if error.args and error.args[0] == 1062:
+        return {"event_id": "This member is already signed up for this event."}
+    if error.args and error.args[0] == 1452:
+        return {"event_id": "Selected member or event no longer exists."}
+    raise error
+
+
 def register_routes(app):
     @app.get("/")
     def index():
@@ -515,3 +652,121 @@ def register_routes(app):
             raise
 
         return redirect(url_for("events"))
+
+    @app.get("/signups")
+    def signups():
+        with get_db().cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    s.signup_id,
+                    s.member_id,
+                    s.event_id,
+                    m.name AS member_name,
+                    e.title AS event_title,
+                    e.`date` AS event_date
+                FROM signups AS s
+                JOIN members AS m ON m.member_id = s.member_id
+                JOIN events AS e ON e.event_id = s.event_id
+                ORDER BY e.`date`, e.title, m.name, s.signup_id
+                """
+            )
+            signup_rows = cursor.fetchall()
+        return render_template("signups/list.html", signups=signup_rows)
+
+    @app.get("/signups/new")
+    def signup_new():
+        return _signup_form({"member_id": "", "event_id": ""})
+
+    @app.post("/signups")
+    def signup_create():
+        signup, errors = _signup_from_form()
+        if not errors:
+            errors = _validate_signup(signup)
+        if errors:
+            return _signup_form(signup, errors, 400)
+
+        connection = get_db()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO signups (member_id, event_id)
+                    VALUES (%s, %s)
+                    """,
+                    (signup["member_id"], signup["event_id"]),
+                )
+                signup_id = cursor.lastrowid
+            connection.commit()
+        except pymysql.err.IntegrityError as error:
+            connection.rollback()
+            return _signup_form(
+                signup,
+                _signup_write_error(error),
+                400,
+            )
+
+        return redirect(url_for("signup_detail", signup_id=signup_id))
+
+    @app.get("/signups/<int:signup_id>")
+    def signup_detail(signup_id):
+        signup = _get_signup(signup_id)
+        if signup is None:
+            abort(404)
+        return render_template("signups/detail.html", signup=signup)
+
+    @app.get("/signups/<int:signup_id>/edit")
+    def signup_edit(signup_id):
+        signup = _get_signup(signup_id)
+        if signup is None:
+            abort(404)
+        return _signup_form(signup)
+
+    @app.post("/signups/<int:signup_id>/edit")
+    def signup_update(signup_id):
+        existing_signup = _get_signup(signup_id)
+        if existing_signup is None:
+            abort(404)
+
+        signup, errors = _signup_from_form()
+        signup["signup_id"] = signup_id
+        if not errors:
+            errors = _validate_signup(signup, existing_signup)
+        if errors:
+            return _signup_form(signup, errors, 400)
+
+        connection = get_db()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE signups
+                    SET member_id = %s, event_id = %s
+                    WHERE signup_id = %s
+                    """,
+                    (signup["member_id"], signup["event_id"], signup_id),
+                )
+            connection.commit()
+        except pymysql.err.IntegrityError as error:
+            connection.rollback()
+            return _signup_form(
+                signup,
+                _signup_write_error(error),
+                400,
+            )
+
+        return redirect(url_for("signup_detail", signup_id=signup_id))
+
+    @app.post("/signups/<int:signup_id>/delete")
+    def signup_delete(signup_id):
+        if _get_signup(signup_id) is None:
+            abort(404)
+
+        connection = get_db()
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "DELETE FROM signups WHERE signup_id = %s",
+                (signup_id,),
+            )
+        connection.commit()
+        return redirect(url_for("signups"))

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Signups - Club Events</title>
+  </head>
+  <body>
+    <main>
+      <h1>Signups</h1>
+      <p><a href="{{ url_for('signup_new') }}">Add a signup</a></p>
+      {% if signups %}
+        <ul>
+          {% for signup in signups %}
+            <li>
+              <a href="{{ url_for('signup_detail', signup_id=signup.signup_id) }}">
+                {{ signup.member_name }} — {{ signup.event_title }}
+              </a>
+              ({{ signup.event_date }})
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No signups have been added.</p>
+      {% endif %}
+    </main>
+  </body>
+</html>
