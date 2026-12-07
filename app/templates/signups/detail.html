@@ -1,26 +1,24 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Signup - Club Events</title>
-  </head>
-  <body>
-    <main>
-      <h1>Signup</h1>
-      <dl>
-        <dt>Member</dt>
-        <dd>{{ signup.member_name }}</dd>
-        <dt>Event</dt>
-        <dd>{{ signup.event_title }}</dd>
-        <dt>Event date</dt>
-        <dd>{{ signup.event_date }}</dd>
-      </dl>
-      <p><a href="{{ url_for('signup_edit', signup_id=signup.signup_id) }}">Edit signup</a></p>
-      <form method="post" action="{{ url_for('signup_delete', signup_id=signup.signup_id) }}">
-        <button type="submit">Delete signup</button>
-      </form>
-      <p><a href="{{ url_for('signups') }}">Back to signups</a></p>
-    </main>
-  </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Signup - Club Events{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>Signup</h1>
+  </section>
+  <dl>
+    <dt>Member</dt>
+    <dd>{{ signup.member_name }}</dd>
+    <dt>Event</dt>
+    <dd>{{ signup.event_title }}</dd>
+    <dt>Event date</dt>
+    <dd>{{ signup.event_date }}</dd>
+  </dl>
+  <div class="detail-actions">
+    <a href="{{ url_for('signup_edit', signup_id=signup.signup_id) }}">Edit signup</a>
+    <form class="inline-form" method="post" action="{{ url_for('signup_delete', signup_id=signup.signup_id) }}">
+      <button type="submit">Delete signup</button>
+    </form>
+    <a href="{{ url_for('signups') }}">Back to signups</a>
+  </div>
+{% endblock %}

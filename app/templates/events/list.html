@@ -1,29 +1,25 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Events - Club Events</title>
-  </head>
-  <body>
-    <main>
-      <h1>Events</h1>
-      <p><a href="{{ url_for('event_new') }}">Add an event</a></p>
-      {% if events %}
-        <ul>
-          {% for event in events %}
-            <li>
-              <a href="{{ url_for('event_detail', event_id=event.event_id) }}">
-                {{ event.title }}
-              </a>
-              — {{ event.date }} at {{ event.location }}
-              ({{ event.signup_count }} signed up, {{ event.remaining_capacity }} spots remaining)
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p>No events have been added.</p>
-      {% endif %}
-    </main>
-  </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Events - Club Events{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>Events</h1>
+    <a href="{{ url_for('event_new') }}">Add an event</a>
+  </section>
+  {% if events %}
+    <ul class="resource-list">
+      {% for event in events %}
+        <li>
+          <a href="{{ url_for('event_detail', event_id=event.event_id) }}">
+            {{ event.title }}
+          </a>
+          — {{ event.date }} at {{ event.location }}
+          ({{ event.signup_count }} signed up, {{ event.remaining_capacity }} spots remaining)
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No events have been added.</p>
+  {% endif %}
+{% endblock %}

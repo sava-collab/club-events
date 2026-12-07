@@ -1,52 +1,50 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>
-      {% if member.member_id %}Edit member{% else %}Add member{% endif %}
-      - Club Events
-    </title>
-  </head>
-  <body>
-    <main>
-      <h1>{% if member.member_id %}Edit member{% else %}Add member{% endif %}</h1>
-      <form
-        method="post"
-        novalidate
-        action="{% if member.member_id %}{{ url_for('member_update', member_id=member.member_id) }}{% else %}{{ url_for('member_create') }}{% endif %}"
+{% extends "base.html" %}
+
+{% block title %}
+  {% if member.member_id %}Edit member{% else %}Add member{% endif %} - Club Events
+{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <h1>{% if member.member_id %}Edit member{% else %}Add member{% endif %}</h1>
+  </section>
+  <form
+    class="form-layout"
+    method="post"
+    novalidate
+    action="{% if member.member_id %}{{ url_for('member_update', member_id=member.member_id) }}{% else %}{{ url_for('member_create') }}{% endif %}"
+  >
+    <label class="form-field" for="name">
+      Name
+      <input id="name" name="name" type="text" value="{{ member.name }}" required>
+      {% if errors.get('name') %}<span class="field-error" role="alert">{{ errors.name }}</span>{% endif %}
+    </label>
+    <label class="form-field" for="email">
+      Email
+      <input id="email" name="email" type="text" value="{{ member.email }}" required>
+      {% if errors.get('email') %}<span class="field-error" role="alert">{{ errors.email }}</span>{% endif %}
+    </label>
+    <label class="form-field" for="class_year">
+      Class year
+      <input
+        id="class_year"
+        name="class_year"
+        type="text"
+        inputmode="numeric"
+        value="{{ member.class_year }}"
+        required
       >
-        <p>
-          <label for="name">Name</label>
-          <input id="name" name="name" type="text" value="{{ member.name }}" required>
-          {% if errors.get('name') %}<span role="alert">{{ errors.name }}</span>{% endif %}
-        </p>
-        <p>
-          <label for="email">Email</label>
-          <input id="email" name="email" type="text" value="{{ member.email }}" required>
-          {% if errors.get('email') %}<span role="alert">{{ errors.email }}</span>{% endif %}
-        </p>
-        <p>
-          <label for="class_year">Class year</label>
-          <input
-            id="class_year"
-            name="class_year"
-            type="text"
-            inputmode="numeric"
-            value="{{ member.class_year }}"
-            required
-          >
-          {% if errors.get('class_year') %}
-            <span role="alert">{{ errors.class_year }}</span>
-          {% endif %}
-        </p>
-        <p>
-          <label for="major">Major (optional)</label>
-          <input id="major" name="major" type="text" value="{{ member.major or '' }}">
-        </p>
-        <button type="submit">Save member</button>
-      </form>
-      <p><a href="{{ url_for('members') }}">Cancel</a></p>
-    </main>
-  </body>
-</html>
+      {% if errors.get('class_year') %}
+        <span class="field-error" role="alert">{{ errors.class_year }}</span>
+      {% endif %}
+    </label>
+    <label class="form-field" for="major">
+      Major (optional)
+      <input id="major" name="major" type="text" value="{{ member.major or '' }}">
+    </label>
+    <div class="form-actions">
+      <button type="submit">Save member</button>
+      <a href="{{ url_for('members') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
