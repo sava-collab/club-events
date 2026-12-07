@@ -16,8 +16,10 @@ Both member and event deletes must be restricted when related signups exist. See
 - [ ] `signups.event_id` references `events.event_id` with `ON DELETE RESTRICT`.
 - [ ] `signups` has `UNIQUE(member_id, event_id)`.
 - [ ] Member email addresses are unique.
+- [ ] `class_year` is a required integer (2020–2035) and `major` is nullable.
 - [ ] Event capacity is stored as a positive whole number.
 - [ ] `db/seed.sql` inserts several members and representative upcoming and past events.
+- [ ] `db/seed.sql` includes at least one event that is already full, so the capacity rule can be demonstrated.
 - [ ] Seed signups do not contain duplicate member/event pairs.
 - [ ] Running schema and seed scripts against a fresh test database produces a usable database.
 
