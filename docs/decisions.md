@@ -1,3 +1,9 @@
 # Decisions
 | Transcript line | Agent's recommendation | My decision | Reason |
 |---|---|---|---|
+| [L48](grill-transcript.md?plain=1#L48) → my answer [L166](grill-transcript.md?plain=1#L166) | Composite primary key (member_id, event_id) on signups | Surrogate signup_id PK + UNIQUE(member_id, event_id) | Update/delete routes need one ID (/signups/<id>/edit); editing a signup's event would otherwise change the PK |
+| [L68](grill-transcript.md?plain=1#L68) → my answer [L167](grill-transcript.md?plain=1#L167) | Validate that IDs exist and reject duplicates | Also enforce event capacity and block signups for past events | Business rules that foreign keys and UNIQUE can't enforce |
+| [L87](grill-transcript.md?plain=1#L87) → my answer [L168](grill-transcript.md?plain=1#L168) | Transaction with SELECT ... FOR UPDATE to prevent overbooking | Simple check-then-insert; race documented as a known limitation | Only officers create signups, so concurrent last-seat signups aren't realistic; keeps code explainable |
+| [L103](grill-transcript.md?plain=1#L103) → my answer [L169](grill-transcript.md?plain=1#L169) | Past-date checks only on signup create/edit | Also reject past dates on the event form itself | Prevents an officer from moving an event into the past after people sign up |
+| [L118](grill-transcript.md?plain=1#L118) → my answer [L170](grill-transcript.md?plain=1#L170) | Flask blueprints / route modules | Single routes file + commit a .env.example | Only 3 entities (~12 routes); blueprints add complexity; graders need .env.example to run it |
+| [L133](grill-transcript.md?plain=1#L133) → my answer [L171](grill-transcript.md?plain=1#L171) | Integration tests for full CRUD of every entity plus all rules | Automated tests only for validation rules; CRUD verified manually | Rules are where bugs hide; CRUD is demoed in the video; keeps scope realistic |
